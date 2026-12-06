@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "SWE-agent: The Harness Matters More Than the Model"
+title: "SWE-agent: The Harness Matters as Much as the Model"
 date: 2026-12-06 00:00:00
 description: Notes on the SWE-agent harness (Yang et al., 2024) and which interface changes moved the SWE-bench score.
 tags: coding-agents swe-agent harness
@@ -32,16 +32,16 @@ The agent can also use normal shell commands, for example `python reproduce.py`.
 |---|---|---|
 | `find_file` | Search | Finds files by name in the repo. Use it when the agent knows a file name but not where it is. |
 | `search_file` | Search | Searches for a string inside one file and lists the matching lines. |
-| `search_dir` | Search | Searches for a string across all files in a directory. It returns only file names and match counts (max 50 results), not the matching lines. |
+| `search_dir` | Search | Searches for a string across all files in a directory. It returns only file names and match counts, not the matching lines. |
 | `open` | Viewer | Opens a file and shows a window of 100 lines, with line numbers, the file path, the total line count, and how many lines are above and below. |
 | `goto` | Viewer | Moves the window to a given line number. |
 | `scroll_up` / `scroll_down` | Viewer | Moves the window up or down by one window. |
 | `create` | Editor | Creates a new file, for example a script that reproduces the bug. |
-| `edit` | Editor | Replaces a range of lines (`start:end`) with new text. flake8 runs after the edit. If it finds a syntax error, the edit is rejected and the agent sees the error, the bad result, and the original code. |
+| `edit` | Editor | Replaces a range of lines (`start:end`) with new text. flake8 runs after the edit. If it finds a syntax, indentation, or undefined-name error, the edit is rejected and the agent sees the error, the bad result, and the original code. |
 | `submit` | Control | Ends the run and submits the current edits as the patch. The harness also does this automatically when the $4 budget runs out. |
 | shell commands | Shell | Normal commands such as `python reproduce.py`, to run code and tests. |
 
-A typical flow: `search_dir` to find the relevant file, `open` and `goto` to read the code, `edit` to change it, then a shell command to run the reproduction script.
+A typical flow: `create reproduce.py` and run it to see the bug, `search_dir` to find the relevant file, `open` and `goto` to read the code, `edit` to change it, run the script again, then `submit`.
 
 The paper gives 4 design rules for the ACI (§2):
 
@@ -70,13 +70,13 @@ Details for each change:
 
 **a) Edit command with a lint check**
 
-- Change: one `edit start:end` command replaces a range of lines. Then flake8 runs. If the edit causes a syntax error, the harness rejects the edit. The agent sees the error, the bad result, and the original code.
+- Change: one `edit start:end` command replaces a range of lines. Then flake8 runs. If the edit causes a syntax, indentation, or undefined-name error, the harness rejects the edit. The agent sees the error, the bad result, and the original code.
 - Impact: no edit command gives 10.3% (−7.7). Edit without the lint check gives 15.0% (−3.0).
 - This is the largest single gain.
 
 **b) Short search results**
 
-- Change: search shows only file names and match counts, with a maximum of 50 results. If there are more, the harness tells the agent to write a narrower query.
+- Change: `search_dir` shows only file names and match counts. For all three search commands (`find_file`, `search_file`, `search_dir`), the limit is 50 results. If there are more, the harness shows no results and tells the agent to write a narrower query.
 - Impact: no search tool gives 15.7% (−2.3). Iterative search (one match at a time, like an IDE) gives 12.0% (−6.0).
 - A bad tool is worse than no tool. The paper says that iterative search can use all of the cost budget or the context window.
 
