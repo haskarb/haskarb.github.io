@@ -260,7 +260,7 @@ jekyll-archives:
     category: '/notes/category/:name/'
 
 display_tags: ['announcement'] # these tags will be displayed on the front page of your blog
-display_categories: ['coding-agents'] # these categories will be displayed on the front page of your blog
+display_categories: ['coding-agents', 'meta'] # these categories will be displayed on the front page of your blog
 
 # -----------------------------------------------------------------------------
 # Jekyll Scholar
