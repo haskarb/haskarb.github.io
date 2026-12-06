@@ -121,9 +121,9 @@ bing_site_verification:  # out your bing-site-verification ID (Bing Webmaster)
 # Blog
 # -----------------------------------------------------------------------------
 
-blog_name: Blog # blog_name will be displayed in your blog page
+blog_name: Notes # blog_name will be displayed in your blog page
 blog_description: Thoughts on time series, machine learning, and research
-permalink: /blog/:year/:title/
+permalink: /notes/:year/:title/
 
 # Pagination
 pagination:
@@ -255,9 +255,9 @@ jekyll-archives:
     tag: archive-tag
     category: archive-category
   permalinks:
-    year: '/blog/:year/'
-    tag: '/blog/tag/:name/'
-    category: '/blog/category/:name/'
+    year: '/notes/:year/'
+    tag: '/notes/tag/:name/'
+    category: '/notes/category/:name/'
 
 display_tags: ['announcement'] # these tags will be displayed on the front page of your blog
 display_categories: ['meta'] # these categories will be displayed on the front page of your blog
